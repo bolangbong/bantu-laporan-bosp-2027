@@ -160,4 +160,302 @@
         </div>
         <div class="field">
           <label for="colO">Belanja / Pengeluaran (Kolom O)</label>
-          <input type="number" id="colO" step="
+          <input type="number" id="colO" step="1" min="0" value="0" oninput="calcSummary()" />
+        </div>
+        <div class="field">
+          <label for="colP">Pengeluaran Lain / Setor (Kolom P)</label>
+          <input type="number" id="colP" step="1" min="0" value="0" oninput="calcSummary()" />
+        </div>
+        <div class="field">
+          <label for="colT">Saldo Akhir Bank (Kolom T)</label>
+          <input type="number" id="colT" step="1" min="0" value="0" oninput="calcSummary()" />
+        </div>
+        <div class="field">
+          <label for="colU">Saldo Akhir Tunai (Kolom U)</label>
+          <input type="number" id="colU" step="1" min="0" value="0" oninput="calcSummary()" />
+        </div>
+      </div>
+
+      <div class="summary-box">
+        <div class="summary-row">
+          <span>Total Saldo Awal + Penerimaan (J + K + M)</span>
+          <strong id="sumIn">Rp 0</strong>
+        </div>
+        <div class="summary-row">
+          <span>Total Pengeluaran (O + P)</span>
+          <strong id="sumOut">Rp 0</strong>
+        </div>
+        <div class="summary-row">
+          <span>Total Saldo Akhir (T + U)</span>
+          <strong id="sumEnd">Rp 0</strong>
+        </div>
+        <div class="summary-row total">
+          <span>Selisih Keseimbangan ((J+K+M)-(O+P)-(T+U))</span>
+          <span id="sumDiff" class="badge-ok">Rp 0 (Seimbang)</span>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <button type="submit" id="submitBtn" class="btn btn-primary">Kirim Laporan ke Dinas</button>
+      </div>
+
+      <div id="alertBox" class="alert"></div>
+      <div id="receiptBox" class="receipt"></div>
+    </form>
+  </div>
+
+  <!-- MODAL KONFIRMASI OVERWRITE -->
+  <div id="overwriteModal" class="modal-backdrop">
+    <div class="modal">
+      <h2 style="margin-top:0;color:var(--warning);">Konfirmasi Timpa Data (Overwrite)</h2>
+      <p id="overwriteMsg" style="font-size:0.9rem;margin:8px 0;">Data untuk NPSN dan bulan ini sudah ada di spreadsheet dinas. Apakah Anda yakin ingin menimpanya dengan data baru ini?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Batal</button>
+        <button type="button" class="btn btn-danger" onclick="confirmOverwrite()">Ya, Timpa Data</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LS_URL = "bos_webapp_url";
+    const LS_TOKEN = "bos_dopost_token";
+    let pendingPayload = null;
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedUrl = localStorage.getItem(LS_URL) || "";
+      const savedToken = localStorage.getItem(LS_TOKEN) || "";
+      document.getElementById("webAppUrl").value = savedUrl;
+      document.getElementById("dopostToken").value = savedToken;
+      updateConnStatus(savedUrl);
+      if (!savedUrl) document.getElementById("adminBody").classList.add("open");
+      calcSummary();
+    });
+
+    function toggleAdmin() {
+      document.getElementById("adminBody").classList.toggle("open");
+    }
+
+    function saveSettings() {
+      const url = document.getElementById("webAppUrl").value.trim();
+      const token = document.getElementById("dopostToken").value.trim();
+      localStorage.setItem(LS_URL, url);
+      localStorage.setItem(LS_TOKEN, token);
+      updateConnStatus(url);
+      showAlert("success", "Pengaturan koneksi berhasil disimpan di browser ini.");
+    }
+
+    function updateConnStatus(url) {
+      const el = document.getElementById("connStatus");
+      if (url && url.includes("/exec")) {
+        el.textContent = "Terhubung ✓";
+        el.style.color = "var(--success)";
+      } else {
+        el.textContent = "Belum diatur";
+        el.style.color = "var(--danger)";
+      }
+    }
+
+    function getInt(id) {
+      const v = document.getElementById(id).value;
+      return v === "" ? 0 : parseInt(v, 10) || 0;
+    }
+
+    function formatRp(n) {
+      return "Rp " + Number(n).toLocaleString("id-ID");
+    }
+
+    function calcSummary() {
+      const j = getInt("colJ"), k = getInt("colK"), m = getInt("colM");
+      const o = getInt("colO"), p = getInt("colP");
+      const t = getInt("colT"), u = getInt("colU");
+      const sumIn = j + k + m;
+      const sumOut = o + p;
+      const sumEnd = t + u;
+      const diff = sumIn - sumOut - sumEnd;
+
+      document.getElementById("sumIn").textContent = formatRp(sumIn);
+      document.getElementById("sumOut").textContent = formatRp(sumOut);
+      document.getElementById("sumEnd").textContent = formatRp(sumEnd);
+      const diffEl = document.getElementById("sumDiff");
+      if (diff === 0) {
+        diffEl.textContent = "Rp 0 (Seimbang)";
+        diffEl.className = "badge-ok";
+      } else {
+        diffEl.textContent = formatRp(diff) + " (Tidak Seimbang)";
+        diffEl.className = "badge-err";
+      }
+      return diff;
+    }
+
+    function showAlert(type, message) {
+      const box = document.getElementById("alertBox");
+      box.className = "alert show alert-" + type;
+      box.textContent = message;
+    }
+
+    function hideReceipt() {
+      const r = document.getElementById("receiptBox");
+      r.className = "receipt";
+      r.innerHTML = "";
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = reader.result || "";
+          const base64 = result.includes(",") ? result.split(",")[1] : result;
+          resolve(base64);
+        };
+        reader.onerror = () => reject(new Error("Gagal membaca file PDF."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleSubmit(e) {
+      e.preventDefault();
+      hideReceipt();
+
+      const webAppUrl = (localStorage.getItem(LS_URL) || document.getElementById("webAppUrl").value).trim();
+      const token = (localStorage.getItem(LS_TOKEN) || document.getElementById("dopostToken").value).trim();
+
+      if (!webAppUrl || !webAppUrl.includes("/exec")) {
+        document.getElementById("adminBody").classList.add("open");
+        showAlert("error", "Harap isi URL Web App Apps Script (berakhiran .../exec) terlebih dahulu di Pengaturan Koneksi.");
+        return;
+      }
+
+      const diff = calcSummary();
+      if (diff !== 0) {
+        showAlert("error", "Selisih saldo tidak Rp 0. Periksa kembali angka 7 kolom sebelum mengirim.");
+        return;
+      }
+
+      const fileInput = document.getElementById("pdfFile");
+      const file = fileInput.files[0];
+      if (!file) {
+        showAlert("error", "Harap pilih file PDF BKU terlebih dahulu.");
+        return;
+      }
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "Membaca PDF & Mengirim...";
+
+      try {
+        const pdfBase64 = await readFileAsBase64(file);
+        const payload = {
+          token: token,
+          npsn: document.getElementById("npsn").value.trim(),
+          namaSekolah: document.getElementById("namaSekolah").value.trim(),
+          bulan: document.getElementById("bulan").value,
+          values: {
+            J: getInt("colJ"),
+            K: getInt("colK"),
+            M: getInt("colM"),
+            O: getInt("colO"),
+            P: getInt("colP"),
+            T: getInt("colT"),
+            U: getInt("colU")
+          },
+          pdfBase64: pdfBase64,
+          pdfName: file.name,
+          pdfMime: file.type || "application/pdf",
+          overwrite: false
+        };
+
+        await sendToServer(webAppUrl, payload);
+      } catch (err) {
+        showAlert("error", "Terjadi kesalahan: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Kirim Laporan ke Dinas";
+      }
+    }
+
+    async function sendToServer(webAppUrl, payload) {
+      const response = await fetch(webAppUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+
+      const rawText = await response.text();
+      let data;
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        throw new Error("Respons server bukan JSON (pastikan akses Web App disetel ke 'Siapa saja'). Cuplikan: " + rawText.slice(0, 120));
+      }
+
+      if (data.status === "NEED_OVERWRITE" || data.code === "ERR_ALREADY_EXISTS") {
+        pendingPayload = { webAppUrl, payload };
+        document.getElementById("overwriteMsg").textContent =
+          data.message || `Data untuk NPSN ${payload.npsn} bulan ${payload.bulan} sudah ada. Timpa data lama?`;
+        document.getElementById("overwriteModal").classList.add("show");
+        return;
+      }
+
+      if (!data.ok && data.status !== "SUCCESS" && data.status !== "PARTIAL_SUCCESS") {
+        showAlert("error", `[${data.code || "ERROR"}] ${data.message || "Gagal memproses laporan."}`);
+        return;
+      }
+
+      const hasArchiveWarn = data.archiveWarning || data.status === "PARTIAL_SUCCESS";
+      if (hasArchiveWarn) {
+        showAlert("warning", "Data 7 kolom BERHASIL masuk ke spreadsheet dinas, namun arsip PDF gagal disimpan:\n" + (data.archiveError || data.message || "Cek izin folder Drive."));
+      } else {
+        showAlert("success", "Laporan BERHASIL dikirim ke spreadsheet dinas dan PDF telah diarsipkan.");
+      }
+
+      renderReceipt(data, payload);
+    }
+
+    function renderReceipt(data, payload) {
+      const box = document.getElementById("receiptBox");
+      const row = data.row || "-";
+      const cols = payload.values;
+      box.innerHTML = `
+        <strong>Struk Koordinat Penulisan (Tab: ${payload.bulan}, Baris: ${row})</strong>
+        <table>
+          <thead><tr><th>Kolom</th><th>Koordinat Cell</th><th>Nilai</th></tr></thead>
+          <tbody>
+            <tr><td>J (Saldo Awal Bank)</td><td>J${row}</td><td>${formatRp(cols.J)}</td></tr>
+            <tr><td>K (Saldo Awal Tunai)</td><td>K${row}</td><td>${formatRp(cols.K)}</td></tr>
+            <tr><td>M (Penerimaan)</td><td>M${row}</td><td>${formatRp(cols.M)}</td></tr>
+            <tr><td>O (Belanja)</td><td>O${row}</td><td>${formatRp(cols.O)}</td></tr>
+            <tr><td>P (Pengeluaran Lain)</td><td>P${row}</td><td>${formatRp(cols.P)}</td></tr>
+            <tr><td>T (Saldo Akhir Bank)</td><td>T${row}</td><td>${formatRp(cols.T)}</td></tr>
+            <tr><td>U (Saldo Akhir Tunai)</td><td>U${row}</td><td>${formatRp(cols.U)}</td></tr>
+          </tbody>
+        </table>
+      `;
+      box.classList.add("show");
+    }
+
+    function closeModal() {
+      document.getElementById("overwriteModal").classList.remove("show");
+      pendingPayload = null;
+    }
+
+    async function confirmOverwrite() {
+      if (!pendingPayload) return;
+      const { webAppUrl, payload } = pendingPayload;
+      closeModal();
+      payload.overwrite = true;
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "Menimpa Data...";
+      try {
+        await sendToServer(webAppUrl, payload);
+      } catch (err) {
+        showAlert("error", "Gagal menimpa data: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Kirim Laporan ke Dinas";
+      }
+    }
+  </script>
+</body>
+</html>
