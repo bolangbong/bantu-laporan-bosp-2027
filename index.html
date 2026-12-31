@@ -83,11 +83,11 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <!-- Container Notifikasi Toast (Pengganti alert) -->
+    <!-- Container Notifikasi Toast -->
     <div id="toast-container" class="fixed top-4 right-4 z-[70] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
     <!-- ========================================================= -->
-    <!-- HALAMAN 1: LOGIN 1 KOLOM (Tampil Awal, Otomatis Deteksi)  -->
+    <!-- HALAMAN 1: LOGIN 1 KOLOM (Sekolah / Korwil / Admin)       -->
     <!-- ========================================================= -->
     <section id="view-login" class="min-h-screen w-full flex items-center justify-center p-4 bg-gradient-to-br from-brand-950 via-brand-900 to-indigo-800 relative overflow-hidden">
         <div class="absolute -top-24 -left-24 w-72 h-72 bg-blue-400/20 rounded-full blur-3xl pointer-events-none"></div>
@@ -105,7 +105,7 @@
             <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
                 <div>
                     <label for="login-code" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                        Masukkan NPSN / Kode Akses
+                        Masukkan NPSN / Kecamatan / Kode Admin
                     </label>
                     <div class="relative">
                         <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500">
@@ -115,14 +115,14 @@
                             type="text"
                             id="login-code"
                             autocomplete="off"
-                            placeholder="Contoh: 20339106"
+                            placeholder="Contoh: 20339106, girimarto, atau admin"
                             class="w-full pl-11 pr-4 py-3.5 rounded-2xl surface-inset text-sm sm:text-base font-semibold text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-brand-600 focus:border-brand-600 outline-none transition"
                             required
                         >
                     </div>
                     <p id="login-error" class="hidden mt-2 text-xs font-semibold text-red-700 bg-red-50 border border-red-300 rounded-xl px-3 py-2 flex items-start gap-2">
                         <i class="fa-solid fa-circle-exclamation mt-0.5"></i>
-                        <span id="login-error-text">NPSN tidak ditemukan.</span>
+                        <span id="login-error-text">Kode akses tidak ditemukan.</span>
                     </p>
                 </div>
 
@@ -135,37 +135,22 @@
                 </button>
             </form>
 
-            <!-- Panel Pengaturan Koneksi Backend (disimpan di localStorage browser) -->
-            <div class="mt-4">
-                <button type="button" onclick="toggleConnSettings('login-conn-body')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/70 hover:bg-white border border-slate-300 text-xs font-bold text-slate-700 transition">
-                    <span class="flex items-center gap-2">
-                        <i class="fa-solid fa-plug text-brand-700"></i>
-                        Pengaturan Koneksi Server (Admin)
-                    </span>
-                    <span id="login-conn-badge" class="text-[11px] font-bold text-rose-600">Belum diatur</span>
+            <!-- Pintasan Role -->
+            <div class="mt-3 grid grid-cols-3 gap-2 text-[11px] font-bold">
+                <button type="button" onclick="quickLogin('20339106')" class="py-2 px-2 rounded-xl bg-white/80 hover:bg-white border border-slate-300 text-slate-800 transition">
+                    Sekolah
                 </button>
-                <div id="login-conn-body" class="hidden mt-2 p-3.5 rounded-2xl surface-inset space-y-2.5 text-xs">
-                    <div>
-                        <label for="cfg-webapp-url" class="block font-bold text-slate-700 mb-1">URL Web App Apps Script (<code>.../exec</code>)</label>
-                        <input type="url" id="cfg-webapp-url" placeholder="https://script.google.com/macros/s/.../exec"
-                            class="w-full px-3 py-2 rounded-xl bg-white border border-slate-400 text-xs font-medium text-slate-900 focus:ring-2 focus:ring-brand-600 outline-none">
-                    </div>
-                    <div>
-                        <label for="cfg-dopost-token" class="block font-bold text-slate-700 mb-1">Token Opsional (<code>BOS_DOPOST_TOKEN</code>)</label>
-                        <input type="password" id="cfg-dopost-token" placeholder="Kosongkan jika tidak dipakai"
-                            class="w-full px-3 py-2 rounded-xl bg-white border border-slate-400 text-xs font-medium text-slate-900 focus:ring-2 focus:ring-brand-600 outline-none">
-                        <p class="text-[10px] text-slate-500 mt-1">Hanya tersimpan di browser perangkat ini (tidak tertulis di file HTML).</p>
-                    </div>
-                    <button type="button" onclick="saveBackendSettings()"
-                        class="w-full py-2 rounded-xl bg-brand-800 hover:bg-brand-700 text-white font-bold transition">
-                        Simpan Koneksi
-                    </button>
-                </div>
+                <button type="button" onclick="quickLogin('girimarto')" class="py-2 px-2 rounded-xl bg-white/80 hover:bg-white border border-slate-300 text-brand-900 transition">
+                    Koordinator
+                </button>
+                <button type="button" onclick="quickLogin('admin')" class="py-2 px-2 rounded-xl bg-white/80 hover:bg-white border border-slate-300 text-indigo-900 transition">
+                    Admin
+                </button>
             </div>
 
             <div class="mt-4 p-3.5 rounded-2xl surface-inset text-xs text-slate-700">
-                <p class="font-semibold text-slate-800"><i class="fa-solid fa-circle-info text-brand-700 mr-1"></i>Panduan Masuk Sekolah:</p>
-                <p class="mt-1">Masukkan 8 digit <strong>NPSN</strong> sekolah Anda (contoh <strong>20339106</strong> untuk SD N 3 Selorejo) atau nama kecamatan untuk Koordinator.</p>
+                <p class="font-semibold text-slate-800"><i class="fa-solid fa-circle-info text-brand-700 mr-1"></i>Panduan Masuk:</p>
+                <p class="mt-1">Masukkan 8 digit <strong>NPSN</strong> (contoh <strong>20339106</strong>), <strong>girimarto</strong> untuk Koordinator, atau <strong>admin</strong> untuk Admin.</p>
             </div>
         </div>
     </section>
@@ -175,7 +160,7 @@
     <!-- ========================================================= -->
     <div id="app-shell" class="hidden min-h-screen flex flex-col">
 
-        <!-- Header Atas (Sticky — 3 Bagian Seimbang) -->
+        <!-- Header Atas -->
         <header class="bg-gradient-to-r from-slate-200 via-blue-100/90 to-indigo-100/90 border-b-2 border-slate-400 sticky top-0 z-30 shadow-md shadow-slate-900/15">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-3.5">
                 <div class="flex flex-col lg:grid lg:grid-cols-3 lg:items-center gap-3 lg:gap-4">
@@ -191,7 +176,7 @@
                                     <span id="header-role-badge" class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-brand-100 text-brand-800 border border-brand-300">
                                         Sekolah
                                     </span>
-                                    <span id="header-conn-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-300 cursor-pointer" onclick="openConnModal()" title="Klik untuk atur URL Web App">
+                                    <span id="header-conn-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-300">
                                         Offline
                                     </span>
                                 </div>
@@ -207,7 +192,7 @@
                         </button>
                     </div>
 
-                    <!-- Tengah: Navigasi 3 Kolom Sekolah (Home, Riwayat, SS Dinas) -->
+                    <!-- Tengah: Navigasi Sekolah -->
                     <div class="flex items-center justify-center w-full">
                         <nav id="header-school-nav" class="hidden grid grid-cols-3 lg:inline-flex items-center gap-1.5 bg-slate-200/95 p-1 rounded-2xl border border-slate-400 w-full lg:w-auto shadow-inner">
                             <button id="school-tab-btn-home" onclick="switchSchoolTab('home')"
@@ -230,13 +215,8 @@
                         </nav>
                     </div>
 
-                    <!-- Kanan: Tombol Buka Spreadsheet Dinas (Korwil/Admin) & Keluar -->
+                    <!-- Kanan: SS Dinas (Korwil/Admin), Keluar -->
                     <div class="flex items-center justify-center lg:justify-end gap-2 w-full lg:w-auto">
-                        <button type="button" onclick="openConnModal()" title="Pengaturan URL Web App"
-                            class="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl bg-white/90 hover:bg-blue-50 text-brand-800 border border-slate-300 hover:border-brand-400 text-xs font-bold shadow-sm transition whitespace-nowrap">
-                            <i class="fa-solid fa-gear"></i>
-                            <span class="hidden sm:inline">Koneksi</span>
-                        </button>
                         <a id="header-sheet-link" href="#" target="_blank" rel="noopener noreferrer"
                             class="w-full lg:w-auto inline-flex items-center justify-center gap-2 h-9 px-3.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-400 text-xs font-bold shadow-sm transition whitespace-nowrap">
                             <i class="fa-solid fa-table"></i>
@@ -254,14 +234,12 @@
 
         <!-- Konten Utama -->
         <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 pb-28 sm:pb-12 space-y-5">
+            <!-- ===================================================== -->
             <!-- A. TAMPILAN SEKOLAH (Home & Riwayat via Header)       -->
             <!-- ===================================================== -->
             <section id="view-school" class="hidden space-y-5 fade-in">
-
-                <!-- SUB-VIEW SEKOLAH 1: HOME (4 Langkah Alur Unggah BKU) -->
+                <!-- SUB-VIEW SEKOLAH 1: HOME -->
                 <div id="school-sub-home" class="space-y-5">
-
-                    <!-- Stepper 4 Langkah -->
                     <div class="surface-panel rounded-2xl p-3.5 sm:p-5">
                         <div class="grid grid-cols-4 gap-1.5 sm:gap-4 max-w-4xl mx-auto">
                             <button onclick="goToStep(1)" class="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2.5 p-2 rounded-xl hover:bg-white/60 transition focus:outline-none">
@@ -283,7 +261,7 @@
                         </div>
                     </div>
 
-                    <!-- LANGKAH 1: UNGGAH BKU -->
+                    <!-- LANGKAH 1 -->
                     <div id="step-content-1" class="space-y-5">
                         <div class="surface-panel rounded-2xl p-5 sm:p-6">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-300">
@@ -367,7 +345,7 @@
                         </div>
                     </div>
 
-                    <!-- LANGKAH 2: VERIFIKASI 7 KOLOM -->
+                    <!-- LANGKAH 2 -->
                     <div id="step-content-2" class="hidden space-y-5">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div>
@@ -501,7 +479,7 @@
                         </div>
                     </div>
 
-                    <!-- LANGKAH 3: RINGKASAN & VALIDASI -->
+                    <!-- LANGKAH 3 -->
                     <div id="step-content-3" class="hidden space-y-5">
                         <div>
                             <h2 class="text-lg sm:text-xl font-bold text-slate-900">Ringkasan & Validasi 2 Tahap</h2>
@@ -589,7 +567,7 @@
                         </div>
                     </div>
 
-                    <!-- LANGKAH 4: SELESAI -->
+                    <!-- LANGKAH 4 -->
                     <div id="step-content-4" class="hidden">
                         <div class="max-w-xl mx-auto surface-panel rounded-2xl p-6 sm:p-8 text-center space-y-5">
                             <div class="w-16 h-16 rounded-full bg-emerald-100 border-2 border-emerald-400 text-emerald-700 flex items-center justify-center mx-auto">
@@ -642,7 +620,6 @@
                             <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">Riwayat Realisasi BOSP 2026</h2>
                         </div>
                         <div class="flex flex-wrap items-center gap-2 self-start">
-                            <!-- Switch Mode Data Demo: Kosongan / Isi 6 Bulan -->
                             <div class="inline-flex items-center rounded-xl bg-slate-200/95 p-1 border border-slate-400 shadow-inner" role="group" aria-label="Mode Data Demo">
                                 <button id="btn-demo-empty" type="button" onclick="setDemoDataMode('empty')"
                                     class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition whitespace-nowrap">
@@ -661,7 +638,6 @@
                         </div>
                     </div>
 
-                    <!-- Kartu Ringkasan Riwayat -->
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <div class="rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 border-2 border-blue-400/70 py-2.5 px-3.5 shadow-lg text-white flex items-center justify-between gap-3">
                             <div class="min-w-0 flex-1">
@@ -699,7 +675,6 @@
                         </div>
                     </div>
 
-                    <!-- Pilih Bulan 2026 -->
                     <div class="surface-panel rounded-2xl p-4 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <p class="text-xs sm:text-sm font-extrabold text-slate-800 flex items-center gap-2">
@@ -733,7 +708,6 @@
                         </div>
                     </div>
 
-                    <!-- Empty State -->
                     <div id="riwayat-empty-state" class="surface-panel rounded-2xl p-8 text-center space-y-2">
                         <div class="w-12 h-12 rounded-2xl bg-slate-200 text-slate-500 flex items-center justify-center mx-auto">
                             <i class="fa-solid fa-folder-open text-xl"></i>
@@ -742,7 +716,6 @@
                         <p class="text-xs text-slate-500">Unggah BKU pada tab Home atau aktifkan tombol <strong>Isi 6 Bln</strong> di atas untuk melihat contoh tampilan.</p>
                     </div>
 
-                    <!-- Panel Rincian Akun Per Bulan / Kumulatif -->
                     <div id="riwayat-account-panel" class="hidden surface-panel rounded-2xl p-4 sm:p-5 space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-300">
                             <div class="min-w-0">
@@ -772,16 +745,102 @@
                     </div>
                 </div>
             </section>
+
+            <!-- ===================================================== -->
+            <!-- B. TAMPILAN KOORDINATOR (KORWIL)                      -->
+            <!-- ===================================================== -->
+            <section id="view-coordinator" class="hidden space-y-5 fade-in">
+                <div class="surface-panel rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Panel Koordinator Kecamatan</h2>
+                        <p id="korwil-subtitle" class="text-xs sm:text-sm text-slate-600 mt-0.5">Rekap status unggahan BOSP 2026 se-Kecamatan Girimarto.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <select id="korwil-month-filter" onchange="renderCoordinatorView()"
+                            class="px-3.5 py-2 rounded-xl border border-slate-400 bg-slate-50 text-xs sm:text-sm font-bold text-brand-900 outline-none">
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 p-4 text-white shadow-md">
+                        <p class="text-[11px] font-bold uppercase text-blue-100">Total Sekolah</p>
+                        <p id="korwil-stat-total" class="text-2xl font-extrabold tabular-nums mt-1">0</p>
+                    </div>
+                    <div class="rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 p-4 text-white shadow-md">
+                        <p class="text-[11px] font-bold uppercase text-emerald-100">Sudah Lapor</p>
+                        <p id="korwil-stat-done" class="text-2xl font-extrabold tabular-nums mt-1">0</p>
+                    </div>
+                    <div class="rounded-xl bg-gradient-to-br from-rose-500 to-red-600 p-4 text-white shadow-md">
+                        <p class="text-[11px] font-bold uppercase text-rose-100">Belum Lapor</p>
+                        <p id="korwil-stat-pending" class="text-2xl font-extrabold tabular-nums mt-1">0</p>
+                    </div>
+                </div>
+
+                <div class="surface-panel rounded-2xl p-4 sm:p-5 overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-200/80 border-b border-slate-300 font-bold text-slate-700 uppercase">
+                                <th class="py-2.5 px-3">Baris</th>
+                                <th class="py-2.5 px-3">NPSN</th>
+                                <th class="py-2.5 px-3">Nama Sekolah</th>
+                                <th class="py-2.5 px-3 text-center">Status</th>
+                                <th class="py-2.5 px-3 text-right">Total Belanja</th>
+                                <th class="py-2.5 px-3 text-center">Pengingat</th>
+                            </tr>
+                        </thead>
+                        <tbody id="korwil-table-body" class="divide-y divide-slate-200"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- C. TAMPILAN ADMIN                                     -->
+            <!-- ===================================================== -->
+            <section id="view-admin" class="hidden space-y-5 fade-in">
+                <div class="surface-panel rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Panel Admin Aplikasi</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Kelola koneksi server Apps Script, link Spreadsheet Dinas, dan daftar sekolah.</p>
+                    </div>
+                    <button type="button" onclick="openConnModal()"
+                        class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-800 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition">
+                        <i class="fa-solid fa-plug"></i>
+                        Atur Koneksi Web App
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="surface-panel rounded-2xl p-5 space-y-2">
+                        <h3 class="text-sm font-extrabold text-slate-800">Status Koneksi Backend</h3>
+                        <p id="admin-conn-info" class="text-xs text-slate-600 break-all">Belum diatur.</p>
+                        <div class="pt-2">
+                            <a id="admin-sheet-link" href="#" target="_blank" rel="noopener noreferrer"
+                                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                                <i class="fa-solid fa-table"></i>
+                                Buka Spreadsheet Dinas
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="surface-panel rounded-2xl p-5 space-y-2">
+                        <h3 class="text-sm font-extrabold text-slate-800">Ringkasan Database Sekolah</h3>
+                        <p id="admin-school-count" class="text-xs text-slate-700 font-semibold">-</p>
+                        <p class="text-xs text-slate-500">Kode masuk Admin: <code class="font-mono font-bold text-slate-800">admin</code> &bull; Koordinator: <code class="font-mono font-bold text-slate-800">girimarto</code></p>
+                    </div>
+                </div>
+            </section>
         </main>
     </div>
 
-    <!-- MODAL PENGATURAN KONEKSI BACKEND -->
+    <!-- MODAL PENGATURAN KONEKSI BACKEND (KHUSUS ADMIN) -->
     <div id="conn-modal" class="fixed inset-0 z-[75] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
         <div class="surface-panel rounded-2xl shadow-2xl max-w-md w-full overflow-hidden fade-in">
             <div class="px-5 py-4 border-b border-slate-300 flex items-center justify-between">
                 <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
                     <i class="fa-solid fa-plug text-brand-700"></i>
-                    Pengaturan Koneksi Server
+                    Pengaturan Koneksi Server (Admin)
                 </h3>
                 <button onclick="closeConnModal()" class="text-slate-500 hover:text-slate-800 p-1">
                     <i class="fa-solid fa-xmark text-lg"></i>
@@ -982,11 +1041,6 @@
             SAMPLE_TRANSACTIONS = [];
 
             const savedUrl = localStorage.getItem(LS_WEBAPP_URL) || '';
-            const savedToken = localStorage.getItem(LS_DOPOST_TOKEN) || '';
-            document.getElementById('cfg-webapp-url').value = savedUrl;
-            document.getElementById('cfg-dopost-token').value = savedToken;
-            document.getElementById('modal-webapp-url').value = savedUrl;
-            document.getElementById('modal-dopost-token').value = savedToken;
             updateBackendBadges(savedUrl);
             syncSheetLinkButtons();
         }
@@ -996,12 +1050,16 @@
             setupDropzone();
         });
 
-        function toggleConnSettings(id) {
-            const el = document.getElementById(id);
-            if (el) el.classList.toggle('hidden');
+        function quickLogin(code) {
+            document.getElementById('login-code').value = code;
+            processLoginCode(code);
         }
 
         function openConnModal() {
+            if (!currentSession || currentSession.role !== 'admin') {
+                showToast('Pengaturan koneksi hanya dapat diubah oleh Admin.', 'warning');
+                return;
+            }
             document.getElementById('modal-webapp-url').value = localStorage.getItem(LS_WEBAPP_URL) || '';
             document.getElementById('modal-dopost-token').value = localStorage.getItem(LS_DOPOST_TOKEN) || '';
             const m = document.getElementById('conn-modal');
@@ -1015,40 +1073,26 @@
             m.classList.remove('flex');
         }
 
-        function saveBackendSettings() {
-            const url = document.getElementById('cfg-webapp-url').value.trim();
-            const token = document.getElementById('cfg-dopost-token').value.trim();
-            localStorage.setItem(LS_WEBAPP_URL, url);
-            localStorage.setItem(LS_DOPOST_TOKEN, token);
-            updateBackendBadges(url);
-            showToast('Pengaturan koneksi backend disimpan di browser ini.', 'success');
-        }
-
         function saveBackendSettingsFromModal() {
+            if (!currentSession || currentSession.role !== 'admin') return;
             const url = document.getElementById('modal-webapp-url').value.trim();
             const token = document.getElementById('modal-dopost-token').value.trim();
             localStorage.setItem(LS_WEBAPP_URL, url);
             localStorage.setItem(LS_DOPOST_TOKEN, token);
-            document.getElementById('cfg-webapp-url').value = url;
-            document.getElementById('cfg-dopost-token').value = token;
             updateBackendBadges(url);
+            renderAdminView();
             closeConnModal();
             showToast('Pengaturan koneksi backend diperbarui.', 'success');
         }
 
         function updateBackendBadges(url) {
             const connected = Boolean(url && url.includes('/exec'));
-            const loginBadge = document.getElementById('login-conn-badge');
             const headerBadge = document.getElementById('header-conn-badge');
-            if (loginBadge) {
-                loginBadge.textContent = connected ? 'Terhubung ✓' : 'Belum diatur';
-                loginBadge.className = connected ? 'text-[11px] font-bold text-emerald-700' : 'text-[11px] font-bold text-rose-600';
-            }
             if (headerBadge) {
                 headerBadge.textContent = connected ? 'Terhubung' : 'Offline';
                 headerBadge.className = connected
-                    ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 cursor-pointer'
-                    : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-300 cursor-pointer';
+                    ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300'
+                    : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-300';
             }
         }
 
@@ -1075,8 +1119,10 @@
         function syncSheetLinkButtons() {
             const linkEl = document.getElementById('header-sheet-link');
             const linkSchoolEl = document.getElementById('header-sheet-link-school');
+            const linkAdminEl = document.getElementById('admin-sheet-link');
             if (linkEl) linkEl.href = DEFAULT_SHEET_URL;
             if (linkSchoolEl) linkSchoolEl.href = DEFAULT_SHEET_URL;
+            if (linkAdminEl) linkAdminEl.href = DEFAULT_SHEET_URL;
         }
 
         function handleLogin(e) {
@@ -1091,37 +1137,141 @@
             errBox.classList.add('hidden');
 
             if (!code) {
-                errText.textContent = 'Mohon masukkan NPSN sekolah Anda.';
+                errText.textContent = 'Mohon masukkan NPSN, nama kecamatan, atau kode admin.';
                 errBox.classList.remove('hidden');
                 return;
             }
+
+            if (code === 'admin') {
+                currentSession = { role: 'admin', user: { name: 'Administrator Sistem', npsn: 'admin', kecamatan: 'kabupaten' } };
+                enterAppShell();
+                return;
+            }
+
+            const foundKorwil = users.find(u => u.role === 'coordinator' && u.active && String(u.npsn).toLowerCase() === code);
+            if (foundKorwil) {
+                currentSession = { role: 'coordinator', user: foundKorwil };
+                enterAppShell();
+                return;
+            }
+
             const foundSchool = users.find(u => u.role === 'school' && u.active && String(u.npsn).toLowerCase() === code);
             if (foundSchool) {
                 currentSession = { role: 'school', user: foundSchool };
                 enterAppShell();
                 return;
             }
-            errText.textContent = `NPSN "${raw.trim()}" tidak ditemukan dalam database sekolah aktif. Periksa kembali 8 digit NPSN Anda.`;
+
+            errText.textContent = `Kode "${raw.trim()}" tidak ditemukan. Gunakan 8 digit NPSN, "girimarto" (Koordinator), atau "admin".`;
             errBox.classList.remove('hidden');
         }
 
         function enterAppShell() {
             document.getElementById('view-login').classList.add('hidden');
             document.getElementById('app-shell').classList.remove('hidden');
+
             const u = currentSession.user;
+            const role = currentSession.role;
+
+            document.getElementById('view-school').classList.add('hidden');
+            document.getElementById('view-coordinator').classList.add('hidden');
+            document.getElementById('view-admin').classList.add('hidden');
+            document.getElementById('header-school-nav').classList.add('hidden');
+            document.getElementById('header-sheet-link').classList.add('hidden');
+
+            if (role === 'admin') {
+                document.getElementById('header-role-badge').textContent = 'Admin';
+                document.getElementById('header-user-info').textContent = `${u.name} • Panel Pengelolaan`;
+                document.getElementById('header-sheet-link').classList.remove('hidden');
+                document.getElementById('view-admin').classList.remove('hidden');
+                renderAdminView();
+                return;
+            }
+
+            if (role === 'coordinator') {
+                document.getElementById('header-role-badge').textContent = 'Koordinator';
+                document.getElementById('header-user-info').textContent = `${u.name} • Kec. ${u.kecamatan.toUpperCase()}`;
+                document.getElementById('header-sheet-link').classList.remove('hidden');
+                document.getElementById('view-coordinator').classList.remove('hidden');
+                initKorwilMonthFilter();
+                renderCoordinatorView();
+                return;
+            }
+
             document.getElementById('header-role-badge').textContent = 'Sekolah';
             document.getElementById('header-user-info').textContent = `${u.name} • NPSN ${u.npsn}`;
             document.getElementById('school-readonly-name').textContent = `${u.name} (${u.npsn})`;
             document.getElementById('school-readonly-kec').textContent = u.kecamatan || '-';
             document.getElementById('school-mapping-pill').textContent = `Baris ${u.baris || '-'} • No. ${u.no || '-'}`;
             document.getElementById('header-school-nav').classList.remove('hidden');
-            document.getElementById('header-sheet-link').classList.add('hidden');
             document.getElementById('view-school').classList.remove('hidden');
             switchSchoolTab('home');
             goToStep(1);
         }
 
+        function initKorwilMonthFilter() {
+            const sel = document.getElementById('korwil-month-filter');
+            if (!sel || sel.options.length > 0) return;
+            MONTHS_2026.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m;
+                opt.textContent = `${m} 2026`;
+                if (m === 'MEI') opt.selected = true;
+                sel.appendChild(opt);
+            });
+        }
+
+        function renderCoordinatorView() {
+            const month = document.getElementById('korwil-month-filter')?.value || 'MEI';
+            const schools = users.filter(u => u.role === 'school' && u.active);
+            let doneCount = 0;
+
+            const tbody = document.getElementById('korwil-table-body');
+            tbody.innerHTML = '';
+
+            schools.forEach(s => {
+                const r = reports[`${s.npsn}_${month}`];
+                const isDone = Boolean(r);
+                if (isDone) doneCount++;
+                const total = isDone ? (Number(r.j || 0) + Number(r.k || 0) + Number(r.m || 0) + Number(r.o || 0) + Number(r.p || 0)) : 0;
+                const waText = encodeURIComponent(`Assalamu'alaikum, pengingat pelaporan BOSP bulan ${month} 2026 untuk ${s.name} (NPSN ${s.npsn}).`);
+                const waUrl = `https://wa.me/${s.wa}?text=${waText}`;
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-100/70">
+                        <td class="py-2.5 px-3 font-mono text-slate-600">${s.baris}</td>
+                        <td class="py-2.5 px-3 font-mono font-bold text-slate-800">${s.npsn}</td>
+                        <td class="py-2.5 px-3 font-semibold text-slate-900">${s.name}</td>
+                        <td class="py-2.5 px-3 text-center">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
+                                ${isDone ? 'Sudah Lapor' : 'Belum Lapor'}
+                            </span>
+                        </td>
+                        <td class="py-2.5 px-3 text-right font-bold tabular-nums">${isDone ? formatRp(total) : '-'}</td>
+                        <td class="py-2.5 px-3 text-center">
+                            <a href="${waUrl}" target="_blank" rel="noopener noreferrer"
+                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition">
+                                <i class="fa-brands fa-whatsapp"></i> WA
+                            </a>
+                        </td>
+                    </tr>`;
+            });
+
+            document.getElementById('korwil-stat-total').textContent = schools.length;
+            document.getElementById('korwil-stat-done').textContent = doneCount;
+            document.getElementById('korwil-stat-pending').textContent = schools.length - doneCount;
+        }
+
+        function renderAdminView() {
+            const url = (localStorage.getItem(LS_WEBAPP_URL) || '').trim();
+            const schools = users.filter(u => u.role === 'school' && u.active);
+            document.getElementById('admin-conn-info').textContent = url ? `Terhubung ke: ${url}` : 'URL Web App Apps Script belum diatur di browser ini.';
+            document.getElementById('admin-school-count').textContent = `${schools.length} sekolah aktif terdaftar (Kec. Girimarto).`;
+            syncSheetLinkButtons();
+        }
+
         function logout() {
+            closeConnModal();
             currentSession = null;
             document.getElementById('app-shell').classList.add('hidden');
             document.getElementById('view-login').classList.remove('hidden');
@@ -1626,8 +1776,7 @@
             const token = (localStorage.getItem(LS_DOPOST_TOKEN) || '').trim();
 
             if (!webAppUrl || !webAppUrl.includes('/exec')) {
-                showSubmitError('URL Web App Apps Script (.../exec) belum diatur. Klik tombol "Koneksi" di header untuk mengisinya.');
-                openConnModal();
+                showSubmitError('Koneksi server belum diatur. Silakan hubungi Admin untuk mengatur URL Web App Apps Script.');
                 return;
             }
 
